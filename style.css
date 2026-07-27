@@ -1,0 +1,62 @@
+:root {
+    --ink: #16161d;
+    --panel: #1f1f29;
+    --well: #262632;
+    --line: #33333f;
+    --paper: #edebf6;
+    --muted: #9c99ae;
+    --mint: #a7e3c9;
+    --lavender: #c9b9ee;
+}  
+
+
+*{
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Epilogue", system-ui, sans-serif;
+}
+
+
+.page {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+
+.viewfinder {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--line);
+}
+
+
+
+.viewfinder video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+
+step 13:
+<div class="viewfinder">
+  ...
+</div>
+
+
+
+<div id="confidence-bars" class="confidence-bars"></div>
+<p id="status" class="status">Loading model…</p>
