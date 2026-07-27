@@ -4,8 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rock Paper Scissors</title>
+  <!-- FONT AND CSS CONNECTION -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link  href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600&family=Instrument+Sans:wght@600;700&display=swap"
+      rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <!-- MODEL OF THE HAND TRACKING -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+
+
 </head>
 <body>
-  
-</body>
+    <main class="page">
+
+      <div class="scoreboard">
+        <div class="score-box">
+        <span class="score-label">You</span>
+        <span id="score-you" class="score-value">0</span>
+      </div>
+      
+        <div class="score-box">
+        <span class="score-label">Draws</span>
+        <span id="score-draws" class="score-value">0</span>
+      </div>
+      
+        <div class="score-box">
+        <span class="score-label">CPU</span>
+        <span id="score-cpu" class="score-value">0</span>
+      </div>
+      
+    </div>
+
+      <div class="viewfinder">
+        <video id="webcam" autoplay muted playsinline></video>
+
+        <div class="countdown-overlay hidden" id="countdown-overlay">
+          <span id="countdown-number" class="countdown-number"></span>
+        </div>
+      </div>
+
+      <div id="confidence-bars" class="confidence-bars"></div>
+      <p class="status" id="status">Loading model...</p>
+
+      <button class="play-btn" id="play-btn" disabled>Play Round</button>
+
+      <p class="cpu-move" id="cpu-move"></p>
+      <p class="result" id="result"></p>
+    </main>
+    <script src="script.js"></script>
+  </body>
 </html>

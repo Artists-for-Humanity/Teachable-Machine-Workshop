@@ -1,40 +1,30 @@
-// ============================================================
-// PART 1 - Confidence Monitor
-//
-// Your job in this file: fill in the two TODO sections below so
-// the page loads your trained model and shows a live confidence
-// bar for every class it knows about.
-//
-// Everything else (webcam setup, the HTML bar elements) is
-// already wired up for you.
-// ============================================================
-
-// ---- 1. Point this at YOUR exported model -------------------
-//
-// In Teachable Machine: Export Model -> Tensorflow.js -> Download.
-// That gives you three files: model.json, metadata.json, weights.bin.
-// Put all three in a folder called "model" next to this script,
-// then leave the paths below as they are.
-//
-// (If you'd rather host your model instead of using local files,
-// you can point these at a URL that ends in model.json /
-// metadata.json - either way works with tmImage.load below.)
 const MODEL_URL = "./model/model.json";
 const METADATA_URL = "./model/metadata.json";
+
+const MOVES = ["Rock", "Paper", "Scissors"];
 
 const videoEl = document.getElementById("webcam");
 const barsContainer = document.getElementById("confidence-bars");
 const statusEl = document.getElementById("status");
 
+const playBtn = document.getElementById("play-btn");
+const cpuMoveEl = document.getElementById("cpu-move");
+const resultEl = document.getElementById("result");
+
+const countdownOverlay = document.getElementById("countdown-overlay");
+const countdownNumberEl = document.getElementById("countdown-number");
+const scoreYouEl = document.getElementById("score-you");
+const scoreCpuEl = document.getElementById("score-cpu");
+const scoreDrawsEl = document.getElementById("score-draws");
+
 let model = null;
 
-// ---- Webcam setup (given - no need to change this) -----------
+const score = { you: 0, cpu: 0, draws: 0 };
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function startWebcam() {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: 480, height: 360 },
-    audio: false
-  });
+
+async function startWebcam(){
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 480, height: 360}, audio: false});
   videoEl.srcObject = stream;
   await new Promise((resolve) => {
     videoEl.onloadedmetadata = resolve;
@@ -42,43 +32,18 @@ async function startWebcam() {
   await videoEl.play();
 }
 
-// ---- 2. TODO: load your model ---------------------------------
-//
-// tmImage.load(modelURL, metadataURL) returns a Promise that
-// resolves to a model object. You'll need that model object later
-// to run predictions, so store it in the `model` variable above.
-//
-// Docs: https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image
-
-async function loadModel() {
-  // TODO: replace this with a real call to tmImage.load(...)
-  throw new Error("loadModel() is not implemented yet - see the TODO above.");
+async function loadModel(){
+  model = await tmImage.load(MODEL_URL, METADATA_URL);
 }
 
-// ---- 3. TODO: classify the webcam feed, then render bars -------
-//
-// Once `model` is loaded, model.predict(videoEl) returns a Promise
-// that resolves to an array like:
-//   [ { className: "Rock", probability: 0.83 }, ... ]
-//
-// You'll want to:
-//   1. Call model.predict(videoEl) to get that array
-//   2. Pass it to renderConfidenceBars(predictions) below
-//   3. Call this function again on the next animation frame,
-//      so the bars keep updating live (requestAnimationFrame)
-
-async function predictionLoop() {
-  // TODO: replace this with a real prediction + render + loop
-  throw new Error("predictionLoop() is not implemented yet - see the TODO above.");
+async function predictionLoop(){
+  const predictions = await model.predict(videoEl);
+  renderConfidenceBars(predictions);
+  requestAnimationFrame(predictionLoop);
 }
-
-// ---- Rendering helper (given - call this from predictionLoop) --
-
-function renderConfidenceBars(predictions) {
-  // Build the bar rows once, then just update widths after that,
-  // so the layout doesn't flicker every frame.
-  if (barsContainer.children.length === 0) {
-    for (const p of predictions) {
+function renderConfidenceBars(predictions){
+  if(barsContainer.children.length === 0){
+    for (const p of predictions){
       const row = document.createElement("div");
       row.className = "bar-row";
       row.dataset.className = p.className;
@@ -90,31 +55,118 @@ function renderConfidenceBars(predictions) {
       barsContainer.appendChild(row);
     }
   }
-
-  for (const p of predictions) {
+  for(const p of predictions){
     const row = barsContainer.querySelector(`[data-class-name="${p.className}"]`);
-    if (!row) continue;
+    if(!row) continue;
     const pct = Math.round(p.probability * 100);
     row.querySelector(".bar-fill").style.width = pct + "%";
     row.querySelector(".bar-value").textContent = pct + "%";
-  }
+    } 
+
 }
 
-// ---- Boot sequence (given) --------------------------------------
+function getTopMove(predictions){
+  const moveOnly = predictions.filter((p) => MOVES.includes(p.className));
+  const sorted = [...moveOnly].sort((a,b) => b.probability - a.probability);
+  return sorted[0]?.className ?? null;
+}
 
-async function init() {
-  try {
-    statusEl.textContent = "Loading model…";
+function randomCpuMove(){
+  return MOVES[Math.floor(Math.random() * MOVES.length)];
+}
+
+function determineWinner(playerMove, cpuMove){
+  if(playerMove === cpuMove) return "draw";
+
+  const beats = {
+    Rock: "Scissors",
+    Paper: "Rock",
+    Scissors: "Paper"
+  };
+
+  return beats[playerMove] === cpuMove ? "win" : "lose";
+}
+
+async function runCountdown(){
+  countdownOverlay.classList.remove("hidden");
+  for(const label of ["3","2","1","Shoot!"]){
+  countdownNumberEl.textContent = label;
+  await wait(600);
+  }
+
+  countdownOverlay.classList.add("hidden");
+}
+
+function updateScore(result){
+  if(result === "win") score.you += 1; 
+  else if(result === "lose") score.cpu += 1;
+  else score.draws += 1; 
+
+  scoreYouEl.textContent = score.you;
+  scoreCpuEl.textContent = score.cpu;
+  scoreDrawsEl.textContent = score.draws;
+}
+
+function animateResult(result){
+  resultEl.classList.remove("reveal");
+  void resultEl.offsetWidth; // force a reflow so the animation can restart
+  resultEl.classList.add("reveal");
+
+}
+
+async function playRound(){
+  playBtn.disabled = true;
+
+  await runCountdown();
+
+  const predictions = await model.predict(videoEl);
+  const playerMove = getTopMove(predictions);
+  
+  if(!playerMove){
+    cpuMoveEl.textContent = "";
+    resultEl.textContent = "Couldn't see a clear move - try again!";
+    resultEl.className = "result";
+    animateResult();
+    playBtn.disabled = false;
+    return;
+  }
+
+  const cpuMove = randomCpuMove();
+  const result = determineWinner(playerMove, cpuMove);
+
+  cpuMoveEl.textContent = `You: ${playerMove} | CPU: ${cpuMove}`;
+
+  if(result === "win"){
+    resultEl.textContent = "You win!";
+  } else if(result === "lose"){
+    resultEl.textContent = "You lose!";
+  } else {
+    resultEl.textContent = "It's a draw! TRY AGAIN!";
+  }
+  resultEl.className = `result ${result}`;
+
+  animateResult();
+
+  updateScore(result)
+  playBtn.disabled = false;
+}
+
+async function init(){        
+  try{
+    statusEl.textContent = "Loading model...";
     await loadModel();
 
-    statusEl.textContent = "Requesting webcam…";
+    statusEl.textContent = "Requesting webcam...";
     await startWebcam();
 
     statusEl.textContent = "Live";
     predictionLoop();
-  } catch (err) {
-    console.error(err);
-    statusEl.textContent = "Something's not wired up yet - check the console.";
+
+    playBtn.disabled = false;
+    playBtn.addEventListener("click", playRound);
+  } catch (error){
+    console.error(error);
+    statusEl.textContent = "Something's not wired up yet - check the console - Error: " + error.message;
   }
 }
 
