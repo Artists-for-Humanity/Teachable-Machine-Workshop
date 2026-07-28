@@ -1,0 +1,212 @@
+:root {
+    --ink: #16161d;
+    --panel: #1f1f29;
+    --well: #262632;
+    --line: #33333f;
+    --paper: #edebf6;
+    --muted: #9c99ae;
+    --mint: #a7e3c9;
+    --lavender: #c9b9ee;
+    --blush: #f1b4c4;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Epilogue", system-ui, sans-serif;
+}
+
+.page {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    text-align:center;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 20px;
+}
+
+.score-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.score-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.score-value {
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+.viewfinder {
+    position: relative;
+    width: 568px;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    /* overflow:hidden; */
+    background: #000;
+    border: 1px solid var(--line);
+}
+
+.viewfinder video {
+    width: 568px;
+    height: 426px;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+.countdown-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.countdown-number {
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--paper);
+}
+
+.confidence-bars {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+}
+
+.bar-label {
+    width: 84px;
+    flex-shrink: 0;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bar-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--well);
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    display: block;
+    border-radius: 999px;
+    background: var(--mint);
+    width: 0%;
+    transition: width 120ms linear;
+}
+
+
+.bar-value {
+    width: 40px;
+    flex-shrink: 0;
+    text-align: right;
+    color: var(--paper);
+}
+
+.status {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.play-btn {
+    margin-top: 20px;
+    padding: 10px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    border: none;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.play-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.cpu-move {
+    margin-top: 16px;
+    font-size: 1.1rem;
+    color: var(--muted);
+}
+
+.result {
+    margin-top: 4px;
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.result.win {
+    color: var(--mint);
+}
+
+.result.lose {
+    color: var(--blush);
+}
+
+.result.draw {
+    color: var(--lavender);
+}
+
+.result.reveal {
+    animation: pop-in 280ms ease-out;
+}
+
+@keyframes pop-in {
+    0% {
+        transform: scale(0.7);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result.reveal {
+        animation: none;
+    }
+}
