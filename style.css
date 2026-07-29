@@ -39,7 +39,13 @@ body {
     overflow: hidden;
     background: #000;
     border: 1px solid var(--line);
+
+
 }
+
+
+
+
 
 
 
@@ -51,12 +57,57 @@ body {
 }
 
 
-step 13:
-<div class="viewfinder">
-  ...
-</div>
+.confidence-bars {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
 
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
 
+.bar-label {
+  width: 84px;
+  flex-shrink: 0;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-<div id="confidence-bars" class="confidence-bars"></div>
-<p id="status" class="status">Loading model…</p>
+.bar-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--well);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  display: block;
+  border-radius: 999px;
+  background: var(--mint);
+  width: 0%;
+  transition: width 120ms linear;
+}
+
+.bar-value {
+  width: 40px;
+  flex-shrink: 0;
+  text-align: right;
+  color: var(--paper);
+}
+
+.status {
+  margin-top: 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
