@@ -7,6 +7,7 @@
     --muted: #9c99ae;
     --mint: #a7e3c9;
     --lavender: #c9b9ee;
+    --blush: #f1b4c4;
 }  
 
 
@@ -41,12 +42,9 @@ body {
     border: 1px solid var(--line);
 
 
-}
 
 
-
-
-
+  }
 
 
 .viewfinder video {
@@ -111,3 +109,41 @@ body {
   color: var(--muted);
 }
 
+
+
+.play-btn {
+  margin-top: 20px;
+  padding: 10px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  border: none;
+  border-radius: 999px;
+  background: var(--mint);
+  color:var(--ink);
+  cursor: pointer;
+}
+
+.play-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cpu-move{
+  margin-top: 16px;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.result.win {
+  color: var(--mint);
+}
+
+.result.lose {
+
+  color: var(--blush)
+}
+
+.result.draw {
+  color: var(--lavender);
+}
